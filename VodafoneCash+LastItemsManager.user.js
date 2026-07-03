@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         Vodafone Cash + Advanced Last Items Manager for Foodics
 // @namespace    http://tampermonkey.net/
-// @version      6.1
+// @version      6.0
 // @description  تأكيد فودافون كاش + إدارة احترافية لـ Last Items بقوائم جاهزة وإضافة وحذف متقدم
 // @author       Omar Saber
 // @match        https://console.foodics.com/*
@@ -685,29 +685,26 @@
     //                      Startup
     //////////////////////////////////////////////////////////////
 
-    // تهيئة السكريبت وتحميل البيانات الأساسية عند التشغيل.
-    (async () => {
+    // تحميل Dictionary عند تشغيل السكريبت لأول مرة.
+    loadDictionary();
 
-        // تحميل Dictionary قبل أي عملية أخرى.
-        await loadDictionary();
+    // إعادة تعيين Last Items تلقائيًا بعد الساعة الرابعة صباحًا.
+    autoResetLastItemsAt4AM();
 
-        // إعادة تعيين Last Items تلقائيًا بعد الساعة الرابعة صباحًا.
-        autoResetLastItemsAt4AM();
+    // فحص وقت إعادة التعيين كل دقيقة.
+    setInterval(autoResetLastItemsAt4AM, 60000);
 
-        // فحص وقت إعادة التعيين كل دقيقة.
-        setInterval(autoResetLastItemsAt4AM, 60000);
+    // مزامنة Last Items بين جميع الأجهزة كل 5 ثوانٍ.
+    setInterval(async () => {
 
-        // مزامنة Last Items بين جميع الأجهزة كل 5 ثوانٍ.
-        setInterval(async () => {
+        const presets =
+            await loadPresetsFromGoogle();
 
-            const presets =
-                await loadPresetsFromGoogle();
+        localStorage.setItem(
+            'lastPresets',
+            JSON.stringify(presets)
+        );
 
-            localStorage.setItem(
-                'lastPresets',
-                JSON.stringify(presets)
-            );
+    }, 5000);
 
-        }, 5000);
-
-    })();
+})();
