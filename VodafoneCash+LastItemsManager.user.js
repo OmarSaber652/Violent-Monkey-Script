@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         Vodafone Cash + Advanced Last Items Manager for Foodics
 // @namespace    http://tampermonkey.net/
-// @version      5.0
+// @version      6.0
 // @description  تأكيد فودافون كاش + إدارة احترافية لـ Last Items بقوائم جاهزة وإضافة وحذف متقدم
 // @author       Omar Saber
 // @match        https://console.foodics.com/*
@@ -13,196 +13,27 @@
 (function () {
     'use strict';
 
+    //////////////////////////////////////////////////////////////
+    //                      Configuration
+    //////////////////////////////////////////////////////////////
 
-    //////////////////////////// قوائم جاهزة ////////////////////////////
-    const predefinedLastItems = {
-        "فته لحمه": [
-            "فتة لحم وسط",
-            "فتة شاورما لحم",
-            "فتة شاورما ميكس",
-            "فتة ميكس",
-            "لحم سايب"
-        ],
+    // يحتوي على جميع مجموعات Last Items والأصناف التابعة لها.
+    let predefinedLastItems = {};
 
-        "فته فراخ": [
-            "فتة فراخ",
-            "فتة ميكس",
-            "السنجل",
-            "صينية الشيخ",
-            "فتة شاورما دجاج",
-            "دجاج سايب"
-
-        ],
-
-        "فراخ مكنه": [
-            "فروج",
-            "دبل ورك",
-            "اوشا",
-            "دوبل تشيكن",
-            "الماجيك",
-            "العز",
-            "السنجل",
-            "الملوكي"
-        ],
-
-        "رز": [
-            "ارز",
-            "ريزو",
-            "فتة",
-            "صدر",
-            "ورك",
-            "مع الارز",
-            "دبل ورك",
-            "اوشا",
-            "ماجيك",
-            "دبل تشيكن",
-            "صينية",
-            "وجبة كرسبى",
-            "وجبة زنجر",
-            "وجبة فاهيتا",
-            "وجبة اسكالوب",
-            "وجبة شيش",
-            "السنجل",
-            "الملوكي"
-        ],
-        "ماريا": [
-            "ماريا",
-            "دوبل تشيكن",
-            "صينية العز"
-        ],
-
-        "فرنساوى": [
-            "فرنساوى"
-        ],
-
-        "كيزر شاورما": [
-            "كيزر"
-        ],
-
-        "شاورما فراخ": [
-            "فتة فراخ",
-            "فتة ميكس",
-            "فتة شاورما دجاج",
-            "دجاج سايب",
-            "شاورما دجاج",
-            "شاورما ميكس",
-            "عربى دجاج",
-            "عربى ميكس",
-            "ماريا دجاج",
-            "ماريا ميكس",
-            "قطعة ميكس",
-            "قطعة دجاج",
-            "تريبل تيست",
-            "بيتزا شاورما دجاج",
-            "بيتزا شاورما فراخ",
-            "بيتزا فورسيزون",
-            "بيتزا ميكس فراخ",
-            "كريب شاورما دجاج",
-            "كريب سوبريم دجاج",
-            "كريب ميكس فراخ",
-            "الموف اون",
-            "دوبل تشيكن",
-            "العز",
-            "السنجل",
-            "الشيخ",
-            "عكرش",
-            "4 شاورما دجاج وسط + واحد هدية",
-            "6 ساندوتش شاورما دجاج وسط + 2 هدية",
-            "الفورسيزون"
-        ],
-
-        "شاورما لحمه": [
-            "شاورما لحم",
-            "شاورما ميكس",
-            "عربى لحم",
-            "عربى ميكس",
-            "ماريا لحم",
-            "ماريا ميكس",
-            "فتة لحم",
-            "فتة ميكس",
-            "لحم سايب",
-            "تريبل تيست",
-            "قطعة لحم",
-            "قطعة ميكس",
-            "بيتزا شاورما لحم",
-            "بيتزا ميكس لحوم",
-            "بيتزا فورسيزون",
-            "كريب شاورما لحم",
-            "كريب ميكس لحوم",
-            "الموف اون",
-            "اوشا",
-            "العز",
-            "الفورسيزون"
-
-        ],
-
-        "فاهيتا فراخ": [
-            "فاهيتا",
-            "مكسيكانو"
-        ],
-
-        "شيش": [
-            "شيش",
-            "الماجيك",
-            "صينية الصحاب",
-            "صينية الشيخ",
-            "بيتزا مكس دجاج",
-            "بيتزا ميكس دجاج",
-            "بيتزا سوبريم دجاج",
-            "كريب سوبريم دجاج",
-            "كريب ميكس دجاج",
-            "كريب ايلاند",
-            "كريب تشكين باربكيو",
-            "كريب اطياب الشام"
-        ],
-
-        "كرسبي+زنجر+اسكالوب": [
-            "كرسبى",
-            "زنجر",
-            "اسكالوب",
-            "سكالوب",
-            "بوكس تريبل تيست",
-            "فتة ريزو",
-            "سوبر كرانشي",
-            "كريب ايلاند",
-            "كريب اطياب الشام",
-            "اوشا",
-            "الموف اون",
-            "الماجيك",
-            "صينية الصحاب",
-            "صينية الشيخ",
-            "الصينية الملوكي",
-            "بيتزا تشيكن رانش",
-            "بيتزا تشيكن",
-            "بيتزا تشكن",
-            "الفورسيزون",
-            "بطاطس كرسبى"
-        ],
-
-         "مفروم": [
-            "مفروم",
-            "ميكس لحوم",
-            "مكس لحوم",
-            "سوبريم لحم"
-        ],
-         "سجق": [
-            "سجق",
-            "ميكس لحوم",
-            "مكس لحوم"
-        ],
-        "عكرش": [
-            "عكرش"
-        ],
-        "كيزر برجر": [
-            "ساندوتش برجر لحم"
-        ]
-        
-    };
-
+    // رابط Google Apps Script المسؤول عن مزامنة Last Items بين الأجهزة.
     const GOOGLE_SCRIPT_URL =
         'https://script.google.com/macros/s/AKfycbzmgYKqlJnHIXFs7pp0UvNh1fh93Hm0XlpvMk_3L5tFr7kyM5cwYuK90EjEAa5rqbClXw/exec';
 
+    // رابط Google Apps Script المسؤول عن تحميل Dictionary من Google Sheets.
+    const DICTIONARY_URL =
+        'https://script.google.com/macros/s/AKfycbwOVV40Ymn-E1RmLJAVKhDeKy8NT-b3p6OJ1qeDh0TECALA5BlZWnxnj9QMu_AoFhsE/exec';
 
+
+    //////////////////////////////////////////////////////////////
+    //                      Google Sync
+    //////////////////////////////////////////////////////////////
+
+    // يحفظ المجموعات المختارة في Google Sheet لمزامنة جميع الأجهزة.
     async function savePresetsToGoogle(presets) {
 
         return new Promise((resolve) => {
@@ -245,6 +76,7 @@
 
     }
 
+    // يحمل المجموعات النشطة من Google Sheet ويحدث lastItems محليًا.
     async function loadPresetsFromGoogle() {
 
         return new Promise((resolve) => {
@@ -313,7 +145,64 @@
 
     }
 
-    //////////////////////////// زر تأكيد الطلب ////////////////////////////
+    // يحمل Dictionary الخاص بالأصناف من Google Sheet عند تشغيل السكريبت.
+    async function loadDictionary() {
+
+        return new Promise((resolve) => {
+
+            GM_xmlhttpRequest({
+
+                method: 'GET',
+
+                url: DICTIONARY_URL,
+
+                onload: function (response) {
+
+                    try {
+
+                        predefinedLastItems = JSON.parse(response.responseText);
+
+                        localStorage.setItem(
+                            "dictionary",
+                            JSON.stringify(predefinedLastItems)
+                        );
+
+                        console.log("Dictionary Saved");
+
+                        console.log("Dictionary Loaded", predefinedLastItems);
+
+                        resolve(true);
+
+                    } catch (e) {
+
+                        console.error("Dictionary Parse Error", e);
+
+                        resolve(false);
+
+                    }
+
+                },
+
+                onerror: function (error) {
+
+                    console.error("Dictionary Load Error", error);
+
+                    resolve(false);
+
+                }
+
+            });
+
+        });
+
+    }
+
+
+    //////////////////////////////////////////////////////////////
+    //                      Foodics Buttons
+    //////////////////////////////////////////////////////////////
+
+    // ينشئ زر تأكيد الطلب ويبدأ التحقق من Last Items قبل إرسال الأوردر.
     function createVodafoneCashButton() {
         const originalSubmit = document.getElementById('order.submit');
         if (!originalSubmit || document.getElementById('vodafoneCashConfirmBtn')) return;
@@ -343,7 +232,7 @@
         });
     }
 
-    //////////////////////////// متابعة التأكيد ////////////////////////////
+    // يكمل عملية تأكيد الطلب بعد التحقق من Last Items وفودافون كاش.
     function proceedWithVodafoneCheck(originalSubmit) {
         openVodafoneCashPopup(async (confirmed) => {
             const noteField = document.getElementById('form_field_ملاحظات_الفاتورة');
@@ -366,7 +255,7 @@
         });
     }
 
-    //////////////////////////// زر إدارة Last Items ////////////////////////////
+    // ينشئ زر إدارة Last Items داخل صفحة Foodics.
     function createLastItemsButton() {
         const vodafoneBtn = document.getElementById('vodafoneCashConfirmBtn');
         if (!vodafoneBtn || document.getElementById('lastItemsBtn')) return;
@@ -381,7 +270,7 @@
         lastBtn.addEventListener('click', manageLastItems);
     }
 
-    //////////////////////////// التصميم ////////////////////////////
+    // تصميم الأزرار المضافة داخل صفحة Foodics.
     const style = document.createElement('style');
 
     style.innerHTML = `
@@ -412,7 +301,22 @@
 
     document.head.appendChild(style);
 
-    //////////////////////////// قراءة الطلب ////////////////////////////
+
+    //////////////////////////////////////////////////////////////
+    //                      Last Items
+    //////////////////////////////////////////////////////////////
+
+    // يوحد تنسيق النصوص لضمان المقارنة الصحيحة بين أسماء الأصناف.
+    function normalizeText(text) {
+
+        return String(text)
+            .trim()
+            .replace(/\s+/g, ' ')
+            .toLowerCase();
+
+    }
+
+    // يقرأ جميع الأصناف الموجودة في الأوردر الحالي.
     async function getOrderItems() {
         const itemsElements = document.querySelectorAll(
             '.py-4 .cursor-pointer .flex.justify-between .truncate .truncate label .font-semibold'
@@ -421,6 +325,7 @@
         return Array.from(itemsElements).map(el => el.textContent.trim());
     }
 
+    // يتحقق إذا كان الأوردر يحتوي على أي صنف من أصناف Last Items.
     async function checkLastItemsInOrder() {
         const orderItems = await getOrderItems();
 
@@ -434,140 +339,18 @@
 
         const allItems = [...orderItems, ...additionItems];
 
-        return allItems.some(orderItem =>
-            lastItems.some(lastItem =>
-                orderItem.includes(lastItem) ||
-                lastItem.includes(orderItem)
-            )
-        );
+        return allItems.some(orderItem => {
+
+            const normalizedOrderItem = normalizeText(orderItem);
+
+            return lastItems.some(lastItem =>
+                normalizedOrderItem === normalizeText(lastItem)
+            );
+
+        });
     }
 
-    //////////////////////////// قالب النوافذ ////////////////////////////
-    function popupTemplate(title, content, width = '450px') {
-        return `
-    <style>
-        #popupOverlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: rgba(0,0,0,0.4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 999999;
-        }
-
-        #popupBox {
-            background: white;
-            padding: 30px;
-            border-radius: 20px;
-            width: ${width};
-            text-align: center;
-            position: relative;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-
-        #popupTitle {
-            font-size: 22px;
-            font-weight: bold;
-            margin-bottom: 20px;
-            color: #333;
-        }
-
-        #popupClose {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: #ff4d4d;
-            border: none;
-            color: white;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            cursor: pointer;
-        }
-
-        button {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 16px;
-            margin: 5px;
-        }
-
-        select, textarea {
-            font-size: 16px;
-        }
-    </style>
-
-    <div id="popupOverlay">
-        <div id="popupBox">
-            <button id="popupClose">×</button>
-            <div id="popupTitle">${title}</div>
-            ${content}
-        </div>
-    </div>`;
-    }
-
-    //////////////////////////// فودافون كاش ////////////////////////////
-    function openVodafoneCashPopup(onDecision) {
-        const div = document.createElement('div');
-
-        div.innerHTML = popupTemplate('تأكيد فودافون كاش', `
-        <div style="display:flex; justify-content:center; gap:40px;">
-            <button id="cancelPayment" style="background:#e74c3c; color:white;">لا</button>
-            <button id="confirmPayment" style="background:#2ecc71; color:white;">نعم</button>
-        </div>
-    `, '400px');
-
-        document.body.appendChild(div);
-
-        div.querySelector('#popupClose').onclick = () => div.remove();
-
-        div.querySelector('#cancelPayment').onclick = () => {
-            div.remove();
-            onDecision(false);
-        };
-
-        div.querySelector('#confirmPayment').onclick = () => {
-            div.remove();
-            onDecision(true);
-        };
-    }
-
-    //////////////////////////// تنبيه Last Item ////////////////////////////
-    function openLastItemConfirmation(onDecision) {
-        const div = document.createElement('div');
-
-        div.innerHTML = popupTemplate('⚠️ تنبيه Last Items', `
-        <div style="font-size:18px; margin-bottom:20px;">
-            هل أنت متأكد؟ الأصناف تحتوي على منتج Last Item
-        </div>
-
-        <div style="display:flex; justify-content:center; gap:30px;">
-            <button id="cancelLastItem" style="background:#e74c3c; color:white;">لا</button>
-            <button id="confirmLastItem" style="background:#2ecc71; color:white;">نعم</button>
-        </div>
-    `);
-
-        document.body.appendChild(div);
-
-        div.querySelector('#popupClose').onclick = () => div.remove();
-
-        div.querySelector('#cancelLastItem').onclick = () => {
-            div.remove();
-            onDecision(false);
-        };
-
-        div.querySelector('#confirmLastItem').onclick = () => {
-            div.remove();
-            onDecision(true);
-        };
-    }
-
-    //////////////////////////// إدارة Last Items ////////////////////////////
-
+    // يعرض نافذة إدارة المجموعات النشطة الخاصة بـ Last Items.
     async function manageLastItems() {
 
         const activePresets =
@@ -664,7 +447,7 @@
                 if (predefinedLastItems[preset]) {
 
                     updatedItems.push(
-                        ...predefinedLastItems[preset]
+                        ...predefinedLastItems[preset].map(normalizeText)
                     );
 
                 }
@@ -707,11 +490,153 @@
         };
     }
 
-    //////////////////////////// إضافة ////////////////////////////
-    // ==================== استبدل بداية addLastItems بالكامل ====================
+    // يعيد تعيين Last Items تلقائيًا مرة واحدة يوميًا بعد الساعة الرابعة صباحًا.
+    function autoResetLastItemsAt4AM() {
+        const now = new Date();
+        const currentHour = now.getHours();
+        const today = now.toLocaleDateString();
+
+        const lastResetDate = localStorage.getItem('lastResetDate');
+
+        // بعد الساعة 4 صباحًا مرة واحدة يوميًا
+        if (currentHour >= 4 && lastResetDate !== today) {
+            localStorage.removeItem('lastItems');
+            localStorage.setItem('lastResetDate', today);
+        }
 
 
-    //////////////////////////// تحذير ////////////////////////////
+    }
+
+
+    //////////////////////////////////////////////////////////////
+    //                      Popups
+    //////////////////////////////////////////////////////////////
+
+    // ينشئ القالب الأساسي المستخدم في جميع النوافذ المنبثقة.
+    function popupTemplate(title, content, width = '450px') {
+        return `
+    <style>
+        #popupOverlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999999;
+        }
+
+        #popupBox {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: ${width};
+            text-align: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        #popupTitle {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        #popupClose {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff4d4d;
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+
+        select, textarea {
+            font-size: 16px;
+        }
+    </style>
+
+    <div id="popupOverlay">
+        <div id="popupBox">
+            <button id="popupClose">×</button>
+            <div id="popupTitle">${title}</div>
+            ${content}
+        </div>
+    </div>`;
+    }
+
+    // يعرض نافذة تأكيد الدفع بفودافون كاش.
+    function openVodafoneCashPopup(onDecision) {
+        const div = document.createElement('div');
+
+        div.innerHTML = popupTemplate('تأكيد فودافون كاش', `
+        <div style="display:flex; justify-content:center; gap:40px;">
+            <button id="cancelPayment" style="background:#e74c3c; color:white;">لا</button>
+            <button id="confirmPayment" style="background:#2ecc71; color:white;">نعم</button>
+        </div>
+    `, '400px');
+
+        document.body.appendChild(div);
+
+        div.querySelector('#popupClose').onclick = () => div.remove();
+
+        div.querySelector('#cancelPayment').onclick = () => {
+            div.remove();
+            onDecision(false);
+        };
+
+        div.querySelector('#confirmPayment').onclick = () => {
+            div.remove();
+            onDecision(true);
+        };
+    }
+
+    // يعرض نافذة تحذير عند وجود Last Item داخل الأوردر.
+    function openLastItemConfirmation(onDecision) {
+        const div = document.createElement('div');
+
+        div.innerHTML = popupTemplate('⚠️ تنبيه Last Items', `
+        <div style="font-size:18px; margin-bottom:20px;">
+            هل أنت متأكد؟ الأصناف تحتوي على منتج Last Item
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:30px;">
+            <button id="cancelLastItem" style="background:#e74c3c; color:white;">لا</button>
+            <button id="confirmLastItem" style="background:#2ecc71; color:white;">نعم</button>
+        </div>
+    `);
+
+        document.body.appendChild(div);
+
+        div.querySelector('#popupClose').onclick = () => div.remove();
+
+        div.querySelector('#cancelLastItem').onclick = () => {
+            div.remove();
+            onDecision(false);
+        };
+
+        div.querySelector('#confirmLastItem').onclick = () => {
+            div.remove();
+            onDecision(true);
+        };
+    }
+
+    // يعرض نافذة تنبيه عامة للمستخدم.
     function createWarningPopup(message) {
         const div = document.createElement('div');
 
@@ -733,7 +658,12 @@
         div.querySelector('#okBtn').onclick = () => div.remove();
     }
 
-    //////////////////////////// كتابة الملاحظات ////////////////////////////
+
+    //////////////////////////////////////////////////////////////
+    //                      Utilities
+    //////////////////////////////////////////////////////////////
+
+    // يضيف ملاحظة إلى حقل ملاحظات الفاتورة داخل Foodics.
     async function setNote(field, text) {
         const setter = Object.getOwnPropertyDescriptor(
             window.HTMLTextAreaElement.prototype,
@@ -751,28 +681,20 @@
     }
 
 
-    function autoResetLastItemsAt4AM() {
-        const now = new Date();
-        const currentHour = now.getHours();
-        const today = now.toLocaleDateString();
+    //////////////////////////////////////////////////////////////
+    //                      Startup
+    //////////////////////////////////////////////////////////////
 
-        const lastResetDate = localStorage.getItem('lastResetDate');
+    // تحميل Dictionary عند تشغيل السكريبت لأول مرة.
+    loadDictionary();
 
-        // بعد الساعة 4 صباحًا مرة واحدة يوميًا
-        if (currentHour >= 4 && lastResetDate !== today) {
-            localStorage.removeItem('lastItems');
-            localStorage.setItem('lastResetDate', today);
-        }
-
-
-    }
-
-    // تشغيل مباشر عند فتح الصفحة
+    // إعادة تعيين Last Items تلقائيًا بعد الساعة الرابعة صباحًا.
     autoResetLastItemsAt4AM();
 
-    // فحص كل دقيقة
+    // فحص وقت إعادة التعيين كل دقيقة.
     setInterval(autoResetLastItemsAt4AM, 60000);
 
+    // مزامنة Last Items بين جميع الأجهزة كل 5 ثوانٍ.
     setInterval(async () => {
 
         const presets =
@@ -787,12 +709,12 @@
 
 
 
-    //////////////////////////// تشغيل ////////////////////////////
+    // مراقبة تغييرات الصفحة لإضافة الأزرار عند ظهور واجهة Foodics.
     const observer = new MutationObserver(() => {
         createVodafoneCashButton();
         createLastItemsButton();
     });
-
+    // بدء مراقبة الصفحة.
     observer.observe(document.body, {
         childList: true,
         subtree: true
