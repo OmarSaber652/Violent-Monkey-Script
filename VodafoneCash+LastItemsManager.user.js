@@ -685,40 +685,29 @@
     //                      Startup
     //////////////////////////////////////////////////////////////
 
-    // تحميل Dictionary عند تشغيل السكريبت لأول مرة.
-    loadDictionary();
+    // تهيئة السكريبت وتحميل البيانات الأساسية عند التشغيل.
+    (async () => {
 
-    // إعادة تعيين Last Items تلقائيًا بعد الساعة الرابعة صباحًا.
-    autoResetLastItemsAt4AM();
+        // تحميل Dictionary قبل أي عملية أخرى.
+        await loadDictionary();
 
-    // فحص وقت إعادة التعيين كل دقيقة.
-    setInterval(autoResetLastItemsAt4AM, 60000);
+        // إعادة تعيين Last Items تلقائيًا بعد الساعة الرابعة صباحًا.
+        autoResetLastItemsAt4AM();
 
-    // مزامنة Last Items بين جميع الأجهزة كل 5 ثوانٍ.
-    setInterval(async () => {
+        // فحص وقت إعادة التعيين كل دقيقة.
+        setInterval(autoResetLastItemsAt4AM, 60000);
 
-        const presets =
-            await loadPresetsFromGoogle();
+        // مزامنة Last Items بين جميع الأجهزة كل 5 ثوانٍ.
+        setInterval(async () => {
 
-        localStorage.setItem(
-            'lastPresets',
-            JSON.stringify(presets)
-        );
+            const presets =
+                await loadPresetsFromGoogle();
 
-    }, 5000);
+            localStorage.setItem(
+                'lastPresets',
+                JSON.stringify(presets)
+            );
 
+        }, 5000);
 
-
-    // مراقبة تغييرات الصفحة لإضافة الأزرار عند ظهور واجهة Foodics.
-    const observer = new MutationObserver(() => {
-        createVodafoneCashButton();
-        createLastItemsButton();
-    });
-    // بدء مراقبة الصفحة.
-    observer.observe(document.body, {
-        childList: true,
-        subtree: true
-    });
-
-
-})();
+    })();
