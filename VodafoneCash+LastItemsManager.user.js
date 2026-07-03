@@ -707,4 +707,17 @@
 
     }, 5000);
 
+
+
+    // مراقبة تغييرات الصفحة لإضافة الأزرار عند ظهور واجهة Foodics.
+    const observer = new MutationObserver(() => {
+        createVodafoneCashButton();
+        createLastItemsButton();
+    });
+    // بدء مراقبة الصفحة.
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+
 })();
