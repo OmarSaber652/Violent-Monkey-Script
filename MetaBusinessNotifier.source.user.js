@@ -14,16 +14,100 @@
 
     'use strict';
 
-    console.log("==================================");
-    console.log(" Meta Business Notifier v1.1");
-    console.log("==================================");
+    //-----------------------------------
+    // Debug
+    //-----------------------------------
+
+    const DEBUG = true;
+
+    const LOG_STORAGE_KEY = "MetaBusinessNotifierLogs";
+    const MAX_LOGS = 100;
+
+    function log(message, data = null) {
+
+        if (!DEBUG)
+            return;
+
+        const time = new Date().toLocaleTimeString();
+
+        const entry = {
+            time,
+            message,
+            data
+        };
+
+        if (data !== null)
+            console.log(`[MetaNotifier ${time}] ${message}`, data);
+        else
+            console.log(`[MetaNotifier ${time}] ${message}`);
+
+        try {
+
+            let logs = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || "[]");
+
+            logs.push(entry);
+
+            if (logs.length > MAX_LOGS)
+                logs.shift();
+
+            localStorage.setItem(
+                LOG_STORAGE_KEY,
+                JSON.stringify(logs)
+            );
+
+        } catch {
+
+        }
+
+    }
+
+
+    function clearLogs() {
+
+        localStorage.removeItem(LOG_STORAGE_KEY);
+
+        log("Logs Cleared");
+
+    }
+
+    function showLogs() {
+
+        console.table(
+            JSON.parse(
+                localStorage.getItem(LOG_STORAGE_KEY) || "[]"
+            )
+        );
+
+    }
+
+    window.showLogs = showLogs;
+    window.clearLogs = clearLogs;
+    clearLogs();
+
+    log("==================================");
+    log("Meta Business Notifier Started");
+    log("Version: 1.2 Debug");
+    log("==================================");
 
     //-----------------------------------
     // Notification Permission
     //-----------------------------------
 
     if (Notification.permission !== "granted") {
-        Notification.requestPermission();
+
+        log("Requesting notification permission");
+
+        Notification.requestPermission().then(permission => {
+
+            log("Notification permission", permission);
+
+        });
+
+    }
+    else {
+
+        log("Notification permission", Notification.permission);
+
     }
 
     //-----------------------------------
@@ -35,10 +119,11 @@
         const row = document.querySelector('[data-surface*="thread_row0"]');
 
         if (!row) {
+            log("Waiting for thread...");
             setTimeout(waitForThread, 1000);
             return;
         }
-
+        log("First thread found");
         start(row);
 
     }
@@ -47,13 +132,18 @@
     // Main
     //-----------------------------------
 
+    let mutationCount = 0;
+    let lastMutationTime = Date.now();
     function start(row) {
+        log("Starting observer");
+        let fingerprint = row.innerText.trim();
+        log("Initial fingerprint saved");
 
-        let fingerprint = row.innerText;
-
-        console.log("✅ Initial fingerprint saved.");
 
         const observer = new MutationObserver(() => {
+
+            mutationCount++;
+            lastMutationTime = Date.now();
 
             const current = row.innerText.trim();
 
@@ -68,7 +158,7 @@
 
             if (current.includes("أنت:")) {
 
-                console.log("⏭ Ignored (Outgoing Message)");
+                log("Ignored outgoing message");
 
                 return;
             }
@@ -77,13 +167,7 @@
             // Incoming Message
             //-----------------------------------
 
-            console.clear();
-
-            console.log("==================================");
-            console.log("📩 NEW INCOMING MESSAGE");
-            console.log("==================================");
-
-            console.log(current);
+            log("New incoming message", current);
 
             notify();
 
@@ -97,6 +181,11 @@
             characterData: true
         });
 
+        window.MetaObserver = observer;
+        window.MetaRow = row;
+        window.MetaThreadList = row.parentElement.parentElement.parentElement;
+
+        log("Observer attached");
     }
 
     //-----------------------------------
@@ -127,9 +216,22 @@
 
         audio.volume = 0.7;
 
-        audio.play().catch(() => { });
+        audio.play().catch(error => {
 
+            log("Audio play failed", error);
+
+        });
     }
+
+    setInterval(() => {
+
+        log("Heartbeat", {
+            mutations: mutationCount,
+            secondsSinceLastMutation:
+                Math.floor((Date.now() - lastMutationTime) / 1000)
+        });
+
+    }, 60000);
 
     waitForThread();
 
