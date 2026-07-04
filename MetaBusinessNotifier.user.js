@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         Meta Business Notifier
 // @namespace    OmarSaber
-// @version      1.3
+// @version      1.4
 // @author       Omar Saber
 // @description  Notify when a NEW incoming message arrives
 // @match        https://business.facebook.com/latest/inbox/*
@@ -86,6 +86,7 @@
 
     log("==================================");
     log("Meta Business Notifier Started");
+    log("Version: 1.2 Debug");
     log("==================================");
 
     //-----------------------------------
@@ -93,7 +94,20 @@
     //-----------------------------------
 
     if (Notification.permission !== "granted") {
-        Notification.requestPermission();
+
+        log("Requesting notification permission");
+
+        Notification.requestPermission().then(permission => {
+
+            log("Notification permission", permission);
+
+        });
+
+    }
+    else {
+
+        log("Notification permission", Notification.permission);
+
     }
 
     //-----------------------------------
@@ -122,7 +136,7 @@
     let lastMutationTime = Date.now();
     function start(row) {
         log("Starting observer");
-        let fingerprint = row.innerText;
+        let fingerprint = row.innerText.trim();
         log("Initial fingerprint saved");
 
 
@@ -168,6 +182,8 @@
         });
 
         window.MetaObserver = observer;
+        window.MetaRow = row;
+        window.MetaThreadList = row.parentElement.parentElement.parentElement;
 
         log("Observer attached");
     }
@@ -200,8 +216,11 @@
 
         audio.volume = 0.7;
 
-        audio.play().catch(() => { });
+        audio.play().catch(error => {
 
+            log("Audio play failed", error);
+
+        });
     }
 
     setInterval(() => {
