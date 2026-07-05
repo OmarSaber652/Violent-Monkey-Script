@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         Meta Business Notifier
 // @namespace    OmarSaber
-// @version      1.4
+// @version      1.5
 // @author       Omar Saber
 // @description  Notify when a NEW incoming message arrives
 // @match        https://business.facebook.com/latest/inbox/*
@@ -14,184 +14,20 @@
 
     'use strict';
 
-    //------------------------------------
-    // Debug
-    //------------------------------------
-
-    const DEBUG = true;
-
-    const LOG_STORAGE_KEY = "MetaBusinessNotifierLogs";
-    const MAX_LOGS = 100;
-
-    function log(message, data = null) {
-
-        if (!DEBUG)
-            return;
-
-        const time = new Date().toLocaleTimeString();
-
-        const entry = {
-            time,
-            message,
-            data
-        };
-
-        if (data !== null)
-            console.log(`[MetaNotifier ${time}] ${message}`, data);
-        else
-            console.log(`[MetaNotifier ${time}] ${message}`);
-
-        try {
-
-            let logs = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || "[]");
-
-            logs.push(entry);
-
-            if (logs.length > MAX_LOGS)
-                logs.shift();
-
-            localStorage.setItem(
-                LOG_STORAGE_KEY,
-                JSON.stringify(logs)
-            );
-
-        } catch {
-
-        }
-
-    }
 
 
-    function clearLogs() {
-
-        localStorage.removeItem(LOG_STORAGE_KEY);
-
-        log("Logs Cleared");
-
-    }
-
-    function showLogs() {
-
-        console.table(
-            JSON.parse(
-                localStorage.getItem(LOG_STORAGE_KEY) || "[]"
-            )
-        );
-
-    }
-
-    window.showLogs = showLogs;
-    window.clearLogs = clearLogs;
-    clearLogs();
-
-    log("==================================");
-    log("Meta Business Notifier Started");
-    log("Version: 1.2 Debug");
-    log("==================================");
 
     //-----------------------------------
     // Notification Permission
     //-----------------------------------
 
     if (Notification.permission !== "granted") {
-
-        log("Requesting notification permission");
-
-        Notification.requestPermission().then(permission => {
-
-            log("Notification permission", permission);
-
-        });
-
-    }
-    else {
-
-        log("Notification permission", Notification.permission);
-
-    }
-
-    //-----------------------------------
-    // Wait Until Meta Loads
-    //-----------------------------------
-
-    function waitForThread() {
-
-        const row = document.querySelector('[data-surface*="thread_row0"]');
-
-        if (!row) {
-            log("Waiting for thread...");
-            setTimeout(waitForThread, 1000);
-            return;
-        }
-        log("First thread found");
-        start(row);
-
-    }
-
-    //-----------------------------------
-    // Main
-    //-----------------------------------
-
-    let mutationCount = 0;
-    let lastMutationTime = Date.now();
-    function start(row) {
-        log("Starting observer");
-        let fingerprint = row.innerText.trim();
-        log("Initial fingerprint saved");
-
-
-        const observer = new MutationObserver(() => {
-
-            mutationCount++;
-            lastMutationTime = Date.now();
-
-            const current = row.innerText.trim();
-
-            if (current === fingerprint)
-                return;
-
-            fingerprint = current;
-
-            //-----------------------------------
-            // Ignore our own messages
-            //-----------------------------------
-
-            if (current.includes("أنت:")) {
-
-                log("Ignored outgoing message");
-
-                return;
-            }
-
-            //-----------------------------------
-            // Incoming Message
-            //-----------------------------------
-
-            log("New incoming message", current);
-
-            notify();
-
-            playSound();
-
-        });
-
-        observer.observe(row, {
-            childList: true,
-            subtree: true,
-            characterData: true
-        });
-
-        window.MetaObserver = observer;
-        window.MetaRow = row;
-        window.MetaThreadList = row.parentElement.parentElement.parentElement;
-
-        log("Observer attached");
+        Notification.requestPermission();
     }
 
     //-----------------------------------
     // Notification
     //-----------------------------------
-
     function notify() {
 
         if (Notification.permission !== "granted")
@@ -216,23 +52,112 @@
 
         audio.volume = 0.7;
 
-        audio.play().catch(error => {
+        audio.play().catch(() => { });
+    }
 
-            log("Audio play failed", error);
+    //-----------------------------------
+    // Boot Helpers
+    //-----------------------------------
 
+    function initialize() {
+
+        const threadRow = getCurrentThreadRow();
+
+        if (!threadRow) {
+            setTimeout(initialize, 1000);
+            return;
+        }
+        currentThreadRow = threadRow;
+        attachObserver(threadRow);
+    }
+
+    //-----------------------------------
+    // Observer State
+    //-----------------------------------
+
+    let currentThreadRow = null;
+    let currentObserver = null;
+
+    function getCurrentThreadRow() {
+
+        return document.querySelector(
+            '[data-surface*="thread_row0"]'
+        );
+
+    }
+
+    //-----------------------------------
+    // Observer Health Check
+    //-----------------------------------
+
+    function checkObserver() {
+
+        const latestThreadRow = getCurrentThreadRow();
+
+        if (!latestThreadRow)
+            return;
+        // Same DOM element, no need to reconnect.
+        if (latestThreadRow === currentThreadRow)
+            return;
+
+        if (currentObserver) {
+            currentObserver.disconnect();
+        }
+        currentThreadRow = latestThreadRow;
+
+        attachObserver(currentThreadRow);
+
+    }
+
+    //-----------------------------------
+    // Observer
+    //-----------------------------------
+
+    function attachObserver(threadRow) {
+        let lastFingerprint = threadRow.innerText.trim();
+
+
+        currentObserver = new MutationObserver(() => {
+
+
+            const currentFingerprint = threadRow.innerText.trim();
+
+            if (currentFingerprint === lastFingerprint)
+                return;
+
+            lastFingerprint = currentFingerprint;
+
+            //-----------------------------------
+            // Ignore our own messages
+            //-----------------------------------
+
+            if (currentFingerprint.includes("أنت:")) {
+                return;
+            }
+
+            //-----------------------------------
+            // Incoming Message
+            //-----------------------------------
+
+            notify();
+
+            playSound();
+
+        });
+
+        currentObserver.observe(threadRow, {
+            childList: true,
+            subtree: true,
+            characterData: true
         });
     }
 
-    setInterval(() => {
+    //-----------------------------------
+    // Boot
+    //-----------------------------------
 
-        log("Heartbeat", {
-            mutations: mutationCount,
-            secondsSinceLastMutation:
-                Math.floor((Date.now() - lastMutationTime) / 1000)
-        });
+    initialize();
 
-    }, 60000);
-
-    waitForThread();
+    setInterval(checkObserver, 2000);
 
 })();
