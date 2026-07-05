@@ -52,8 +52,9 @@
 
         audio.volume = 0.7;
 
-        audio.play().catch(() => { });
-    }
+        audio.play().catch(error => {
+            console.error("Audio Error:", error);
+        });    }
 
     //-----------------------------------
     // Boot Helpers
