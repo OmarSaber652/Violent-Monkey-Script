@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         Vodafone Cash + Advanced Last Items Manager for Foodics
 // @namespace    http://tampermonkey.net/
-// @version      6.0
+// @version      6.1
 // @description  تأكيد فودافون كاش + إدارة احترافية لـ Last Items بقوائم جاهزة وإضافة وحذف متقدم
 // @author       Omar Saber
 // @match        https://console.foodics.com/*
@@ -501,6 +501,10 @@
         // بعد الساعة 4 صباحًا مرة واحدة يوميًا
         if (currentHour >= 4 && lastResetDate !== today) {
             localStorage.removeItem('lastItems');
+            localStorage.removeItem("lastPresets");
+
+            savePresetsToGoogle
+
             localStorage.setItem('lastResetDate', today);
         }
 
