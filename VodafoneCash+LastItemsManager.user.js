@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         Vodafone Cash + Advanced Last Items Manager for Foodics
 // @namespace    http://tampermonkey.net/
-// @version      6.1
+// @version      6.2
 // @description  تأكيد فودافون كاش + إدارة احترافية لـ Last Items بقوائم جاهزة وإضافة وحذف متقدم
 // @author       Omar Saber
 // @match        https://console.foodics.com/*
@@ -13,9 +13,9 @@
 (function () {
     'use strict';
 
-    //////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////
     //                      Configuration
-    //////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////
 
     // يحتوي على جميع مجموعات Last Items والأصناف التابعة لها.
     let predefinedLastItems = {};
