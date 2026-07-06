@@ -491,7 +491,7 @@
     }
 
     // يعيد تعيين Last Items تلقائيًا مرة واحدة يوميًا بعد الساعة الرابعة صباحًا.
-    function autoResetLastItemsAt4AM() {
+    async function autoResetLastItemsAt4AM() {
         const now = new Date();
         const currentHour = now.getHours();
         const today = now.toLocaleDateString();
@@ -503,7 +503,7 @@
             localStorage.removeItem('lastItems');
             localStorage.removeItem("lastPresets");
 
-            savePresetsToGoogle
+            await savePresetsToGoogle([]);
 
             localStorage.setItem('lastResetDate', today);
         }
