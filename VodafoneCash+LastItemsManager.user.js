@@ -491,25 +491,102 @@
     }
 
     // يعيد تعيين Last Items تلقائيًا مرة واحدة يوميًا بعد الساعة الرابعة صباحًا.
+
     async function autoResetLastItemsAt4AM() {
+
         const now = new Date();
         const currentHour = now.getHours();
+
         const today = now.toLocaleDateString();
 
-        const lastResetDate = localStorage.getItem('lastResetDate');
+        const lastResetDate =
+            localStorage.getItem('lastResetDate');
 
-        // بعد الساعة 4 صباحًا مرة واحدة يوميًا
-        if (currentHour >= 4 && lastResetDate !== today) {
-            localStorage.removeItem('lastItems');
-            localStorage.removeItem("lastPresets");
+        // لا ننفذ Reset قبل الساعة 4 صباحًا
+        if (currentHour < 4) return;
 
-            await savePresetsToGoogle([]);
+        // الجهاز نفذ أو تحقق من Reset اليوم بالفعل
+        if (lastResetDate === today) return;
 
-            localStorage.setItem('lastResetDate', today);
-        }
+        // نطلب من Google Apps Script تنفيذ Reset مركزي
+        GM_xmlhttpRequest({
 
+            method: 'POST',
+
+            url: GOOGLE_SCRIPT_URL,
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            data: JSON.stringify({
+                action: "reset"
+            }),
+
+            onload: function (response) {
+
+                try {
+
+                    const result =
+                        JSON.parse(response.responseText);
+
+                    if (!result.success) {
+                        console.error(
+                            "Auto Reset Failed:",
+                            result
+                        );
+                        return;
+                    }
+
+                    // نمسح البيانات المحلية فقط إذا السيرفر
+                    // أكد أن هذا الجهاز نفذ Reset فعليًا
+                    if (result.reset === true) {
+
+                        localStorage.removeItem('lastItems');
+                        localStorage.removeItem('lastPresets');
+
+                        console.log(
+                            "Central Auto Reset Executed"
+                        );
+
+                    } else {
+
+                        console.log(
+                            "Reset Already Completed Today"
+                        );
+
+                    }
+
+                    // تسجيل أن الجهاز تحقق من Reset اليوم
+                    localStorage.setItem(
+                        'lastResetDate',
+                        today
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        "Auto Reset Response Error:",
+                        error
+                    );
+
+                }
+
+            },
+
+            onerror: function (error) {
+
+                console.error(
+                    "Auto Reset Connection Error:",
+                    error
+                );
+
+            }
+
+        });
 
     }
+
 
 
     //////////////////////////////////////////////////////////////
